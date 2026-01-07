@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spades Scorer</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .game-setup {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            margin-top: 25px;
+        }
+        
+        .player-setup {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .player-setup h4 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 9px 16px;
+            margin-bottom: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .input-field.no-margin {
+            margin-bottom: 0;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .input-field:hover {
+            border-color: #667eea;
+        }
+        
+        .config-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+            margin-top: 25px;
+        }
+        
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .config-item label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .round-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .round-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .bidding-table, .tricks-table, .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .bidding-table th, .bidding-table td,
+        .tricks-table th, .tricks-table td,
+        .score-table th, .score-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .bidding-table th, .tricks-table th, .score-table th {
+            background-color: #2a5298;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .bidding-table tr:nth-child(even),
+        .tricks-table tr:nth-child(even),
+        .score-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .bid-input, .tricks-input {
+            width: 100px;
+            padding: 10px 8px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .bid-input:focus, .tricks-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .bid-input:hover, .tricks-input:hover {
+            border-color: #667eea;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .button:disabled {
+            background: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .player-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            margin: 5px;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .total-score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .negative-score {
+            color: #dc3545;
+        }
+        
+        .bags-count {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .bags-penalty {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .game-over {
+            text-align: center;
+            padding: 20px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            color: #155724;
+        }
+        
+        .current-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .phase-indicator {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .phase-indicator.bidding {
+            background: #fef7e0;
+            color: #8b6914;
+        }
+        
+        .phase-indicator.playing {
+            background: #e8f4fd;
+            color: #0c5460;
+        }
+        
+        .game-rules {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .game-rules h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 5px;
+        }
+        
+        .rules-section {
+            margin-bottom: 20px;
+        }
+        
+        .rules-section h4 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .rules-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .rules-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .rules-list li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .scoring-example {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border-left: 4px solid #667eea;
+        }
+        
+        /* Collapsible Rules Section */
+        .rules-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 5px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .rules-header:hover {
+            color: #764ba2;
+        }
+        
+        .rules-toggle {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+            color: #667eea;
+        }
+        
+        .rules-toggle.expanded {
+            transform: rotate(180deg);
+        }
+        
+        .rules-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .rules-content.expanded {
+            max-height: 2000px;
+        }
+        
+        /* Custom Select Dropdown Styling */
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+        
+        select.input-field:hover {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23764ba2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+        
+        /* Custom Checkbox Styling */
+        .custom-checkbox {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            margin: 10px 0;
+        }
+        
+        .custom-checkbox input[type="checkbox"] {
+            opacity: 0;
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+        
+        .custom-checkbox .checkmark {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid #e1e5e9;
+            border-radius: 4px;
+            margin-right: 12px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .custom-checkbox:hover .checkmark {
+            border-color: #667eea;
+        }
+        
+        .custom-checkbox input[type="checkbox"]:checked + .checkmark {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+        
+        .custom-checkbox input[type="checkbox"]:checked + .checkmark:after {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        
+        .custom-checkbox .checkbox-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        /* Enhanced Card Styling */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        /* Enhanced Player Setup Cards */
+        .player-setup {
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+        }
+        
+        .player-setup:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Enhanced Table Styling */
+        .score-table, .bidding-table, .tricks-table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .score-table th, .bidding-table th, .tricks-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .score-table td, .bidding-table td, .tricks-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        
+        .score-table tr:hover, .bidding-table tr:hover, .tricks-table tr:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // Calculate cards per player for a given round
+        const getCardsPerPlayer = (round, numPlayers) => {
+            const maxCardsPerPlayer = Math.floor(52 / numPlayers);
+            return Math.min(round, maxCardsPerPlayer);
+        };
+        
+        // Calculate score for a player based on bid and tricks
+        const calculatePlayerScore = (bid, tricks, useNegativeScoring = true, cardsInHand = 1) => {
+            // Special case: Nil bid (bid = 0)
+            if (bid === 0) {
+                if (tricks === 0) {
+                    // Successful nil: cards in hand × 5
+                    return { score: cardsInHand * 5, bags: 0 };
+                } else {
+                    // Failed nil: get the tricks as points + bags
+                    return { score: tricks, bags: tricks };
+                }
+            }
+            
+            // Regular bidding (non-nil)
+            if (tricks >= bid) {
+                // Made the bid: bid × 10 + overtricks
+                const baseScore = bid * 10;
+                const bags = tricks - bid;
+                return { score: baseScore + bags, bags: bags };
+            } else {
+                // Failed to make the bid
+                if (useNegativeScoring) {
+                    return { score: -(bid * 10) + tricks, bags: 0 };
+                } else {
+                    return { score: 0, bags: 0 };
+                }
+            }
+        };
+        
+        const SpadesScorer = () => {
+            const [gamePhase, setGamePhase] = useState('setup'); // setup, bidding, playing, gameOver
+            const [numPlayers, setNumPlayers] = useState(4);
+            const [maxRounds, setMaxRounds] = useState(13);
+            const [useNegativeScoring, setUseNegativeScoring] = useState(true);
+            const [players, setPlayers] = useState([]);
+            const [currentRound, setCurrentRound] = useState(1);
+            const [rounds, setRounds] = useState([]);
+            const [currentBids, setCurrentBids] = useState({});
+            const [currentTricks, setCurrentTricks] = useState({});
+            const [gameOver, setGameOver] = useState(false);
+            const [rulesExpanded, setRulesExpanded] = useState(false);
+            const hasRestoredFromStorage = useRef(false);
+            
+            // Load game state from localStorage on component mount
+            useEffect(() => {
+                const savedGameState = localStorage.getItem('spadesGameState');
+                if (savedGameState) {
+                    try {
+                        const gameState = JSON.parse(savedGameState);
+                        // Only restore if there's an active game (not in setup phase)
+                        if (gameState.gamePhase !== 'setup') {
+                            hasRestoredFromStorage.current = true;
+                            setGamePhase(gameState.gamePhase);
+                            setMaxRounds(gameState.maxRounds);
+                            setUseNegativeScoring(gameState.useNegativeScoring);
+                            setCurrentRound(gameState.currentRound);
+                            setRounds(gameState.rounds);
+                            setCurrentBids(gameState.currentBids);
+                            setCurrentTricks(gameState.currentTricks);
+                            setGameOver(gameState.gameOver);
+                            // Set players and numPlayers last to avoid triggering the initialization useEffect
+                            setPlayers(gameState.players);
+                            setNumPlayers(gameState.numPlayers);
+                        }
+                    } catch (error) {
+                        console.error('Error loading saved game state:', error);
+                        localStorage.removeItem('spadesGameState');
+                    }
+                }
+            }, []);
+            
+            // Save game state to localStorage whenever it changes
+            useEffect(() => {
+                // Only save if game is in progress (not in setup phase)
+                if (gamePhase !== 'setup') {
+                    const gameState = {
+                        gamePhase,
+                        numPlayers,
+                        maxRounds,
+                        useNegativeScoring,
+                        players,
+                        currentRound,
+                        rounds,
+                        currentBids,
+                        currentTricks,
+                        gameOver
+                    };
+                    localStorage.setItem('spadesGameState', JSON.stringify(gameState));
+                }
+            }, [gamePhase, numPlayers, maxRounds, useNegativeScoring, players, currentRound, rounds, currentBids, currentTricks, gameOver]);
+            
+            // Initialize players when number changes (but not when restoring from localStorage)
+            useEffect(() => {
+                if (!hasRestoredFromStorage.current) {
+                    const newPlayers = Array.from({ length: numPlayers }, (_, i) => ({
+                        id: i,
+                        name: '',
+                        totalScore: 0,
+                        totalBags: 0
+                    }));
+                    setPlayers(newPlayers);
+                }
+            }, [numPlayers]);
+            
+            const updatePlayerName = (playerId, name) => {
+                setPlayers(prev => prev.map(player => 
+                    player.id === playerId ? { ...player, name } : player
+                ));
+            };
+            
+            const startGame = () => {
+                setGamePhase('bidding');
+                setCurrentRound(1);
+                setRounds([]);
+                setCurrentBids({});
+                setCurrentTricks({});
+                setGameOver(false);
+                // Reset player scores
+                setPlayers(prev => prev.map(player => ({
+                    ...player,
+                    totalScore: 0,
+                    totalBags: 0
+                })));
+            };
+            
+            const updateBid = (playerId, bid) => {
+                setCurrentBids(prev => ({
+                    ...prev,
+                    [playerId]: bid
+                }));
+            };
+            
+            const updateTricks = (playerId, tricks) => {
+                setCurrentTricks(prev => ({
+                    ...prev,
+                    [playerId]: tricks
+                }));
+            };
+            
+            const submitBids = () => {
+                // Validate all players have submitted bids
+                const allBidsSubmitted = players.every(player => {
+                    const bid = currentBids[player.id];
+                    return bid !== undefined && bid !== '' && !isNaN(bid) && Number(bid) >= 0;
+                });
+                
+                if (!allBidsSubmitted) {
+                    alert('All player/teams must submit their bids!');
+                    return;
+                }
+                
+                setGamePhase('playing');
+            };
+            
+            const submitTricks = () => {
+                // Validate all players have submitted tricks
+                const allTricksSubmitted = players.every(player => {
+                    const tricks = currentTricks[player.id];
+                    return tricks !== undefined && tricks !== '' && !isNaN(tricks) && Number(tricks) >= 0;
+                });
+                
+                if (!allTricksSubmitted) {
+                    alert('All player/teams must submit their tricks!');
+                    return;
+                }
+                
+                // Validate total tricks equals cards per player (each round has cardsPerPlayer tricks total)
+                const cardsPerPlayer = getCardsPerPlayer(currentRound, numPlayers);
+                const totalTricks = Object.values(currentTricks).reduce((sum, tricks) => sum + Number(tricks), 0);
+                
+                if (totalTricks !== cardsPerPlayer) {
+                    alert(`Total tricks must equal ${cardsPerPlayer}!`);
+                    return;
+                }
+                
+                // Calculate scores for this round
+                const roundResults = players.map(player => {
+                    const bid = Number(currentBids[player.id]);
+                    const tricks = Number(currentTricks[player.id]);
+                    const result = calculatePlayerScore(bid, tricks, useNegativeScoring, cardsPerPlayer);
+                    
+                    return {
+                        playerId: player.id,
+                        playerName: player.name,
+                        bid,
+                        tricks,
+                        score: result.score,
+                        bags: result.bags
+                    };
+                });
+                
+                // Update player totals and check for bag penalties
+                const updatedPlayers = players.map(player => {
+                    const roundResult = roundResults.find(r => r.playerId === player.id);
+                    const newTotalBags = player.totalBags + roundResult.bags;
+                    const bagPenalty = Math.floor(newTotalBags / 5) * -50;
+                    const previousBagPenalty = Math.floor(player.totalBags / 5) * -50;
+                    const newBagPenalty = bagPenalty - previousBagPenalty;
+                    
+                    return {
+                        ...player,
+                        totalScore: player.totalScore + roundResult.score + newBagPenalty,
+                        totalBags: newTotalBags % 5
+                    };
+                });
+                
+                setPlayers(updatedPlayers);
+                
+                // Add round to history
+                const newRound = {
+                    round: currentRound,
+                    cardsPerPlayer: cardsPerPlayer,
+                    results: roundResults.map(result => {
+                        const player = updatedPlayers.find(p => p.id === result.playerId);
+                        const originalPlayer = players.find(p => p.id === result.playerId);
+                        const newTotalBags = originalPlayer.totalBags + result.bags;
+                        const bagPenalty = Math.floor(newTotalBags / 5) * -50 -
+                                         Math.floor(originalPlayer.totalBags / 5) * -50;
+                        return {
+                            ...result,
+                            bagPenalty,
+                            totalScore: player.totalScore,
+                            totalBags: newTotalBags % 5
+                        };
+                    })
+                };
+                
+                setRounds(prev => [...prev, newRound]);
+                
+                // Check if game is over (max rounds completed)
+                if (currentRound >= maxRounds) {
+                    setGameOver(true);
+                    setGamePhase('gameOver');
+                } else {
+                    // Move to next round
+                    setCurrentRound(prev => prev + 1);
+                    setCurrentBids({});
+                    setCurrentTricks({});
+                    setGamePhase('bidding');
+                }
+            };
+            
+            const resetGame = () => {
+                // Clear saved game state from localStorage
+                localStorage.removeItem('spadesGameState');
+                
+                // Reset the restoration flag
+                hasRestoredFromStorage.current = false;
+                
+                setGamePhase('setup');
+                setCurrentRound(1);
+                setRounds([]);
+                setCurrentBids({});
+                setCurrentTricks({});
+                setGameOver(false);
+                setPlayers(prev => prev.map((player, i) => ({
+                    ...player,
+                    name: '',
+                    totalScore: 0,
+                    totalBags: 0
+                })));
+            };
+            
+            const getWinner = () => {
+                return players.reduce((winner, player) =>
+                    player.totalScore > winner.totalScore ? player : winner
+                );
+            };
+            
+            const CollapsibleRules = () => {
+                return (
+                    <div className="card game-rules">
+                        <div className="rules-header" onClick={() => setRulesExpanded(!rulesExpanded)}>
+                            <h3>🂠 Spades Game Rules</h3>
+                            <span className={`rules-toggle ${rulesExpanded ? 'expanded' : ''}`}>▼</span>
+                        </div>
+                        
+                        <div className={`rules-content ${rulesExpanded ? 'expanded' : ''}`}>
+                            <div className="rules-section">
+                                <h4>Game Setup</h4>
+                                <ul className="rules-list">
+                                    <li>3-6 player/teams supported</li>
+                                    <li>Uses standard 52-card deck</li>
+                                    <li>{maxRounds} rounds total (1 card to maximum possible cards per player)</li>
+                                    <li>Card distribution limited by deck size (e.g., 5 player/teams max 10 cards each)</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="rules-section">
+                                <h4>Round Structure</h4>
+                                <ul className="rules-list">
+                                    <li><strong>Bidding Phase:</strong> Each player/team bids how many tricks they expect to win</li>
+                                    <li><strong>Playing Phase:</strong> Enter actual tricks won by each player/team</li>
+                                    <li>Total tricks per round equals cards per player (not cards × player/teams)</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="rules-section">
+                                <h4>Scoring Rules</h4>
+                                
+                                <h5 style={{marginTop: '15px', color: '#495057'}}>Regular Bids (Non-Zero)</h5>
+                                <ul className="rules-list">
+                                    <li><strong>Made Bid:</strong> (Bid × 10) + Overtricks</li>
+                                    <li><strong>Failed Bid:</strong> -(Bid × 10) + Tricks Won (if negative scoring enabled)</li>
+                                    <li><strong>Failed Bid:</strong> 0 points (if negative scoring disabled)</li>
+                                </ul>
+                                <div className="scoring-example">
+                                    Examples:<br/>
+                                    • Bid 3, Got 4 → Score: 31 points (30 + 1), 1 bag<br/>
+                                    • Bid 5, Got 3 → Score: -47 points (-50 + 3), 0 bags
+                                </div>
+                                
+                                <h5 style={{marginTop: '15px', color: '#495057'}}>Nil Bids (Zero)</h5>
+                                <ul className="rules-list">
+                                    <li><strong>Successful Nil:</strong> Cards in Hand × 5 points, 0 bags</li>
+                                    <li><strong>Failed Nil:</strong> Tricks Won as points + Tricks Won as bags</li>
+                                </ul>
+                                <div className="scoring-example">
+                                    Examples (Round 5 - 5 cards each):<br/>
+                                    • Bid 0, Got 0 → Score: 25 points (5×5), 0 bags<br/>
+                                    • Bid 0, Got 2 → Score: 2 points, 2 bags
+                                </div>
+                                
+                                <h5 style={{marginTop: '15px', color: '#495057'}}>Bag System</h5>
+                                <ul className="rules-list">
+                                    <li>Bags = Overtricks (tricks beyond your bid)</li>
+                                    <li>Every 5 bags accumulated = -50 point penalty</li>
+                                    <li>Bag count resets to 0 after penalty applied</li>
+                                    <li>Nil bids don't generate bags when successful</li>
+                                </ul>
+                                <div className="scoring-example">
+                                    Example: Player/Team has 4 bags, gets 2 more overtricks<br/>
+                                    → Total 6 bags → -50 penalty applied → 1 bag remaining
+                                </div>
+                            </div>
+                            
+                            <div className="rules-section">
+                                <h4>Game End</h4>
+                                <ul className="rules-list">
+                                    <li>Game ends after {maxRounds} rounds (regardless of scores)</li>
+                                    <li>Player with highest total score wins</li>
+                                    <li>No traditional "first to 500" rule - complete all rounds</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="rules-section">
+                                <h4>Card Distribution by Player Count</h4>
+                                <div className="scoring-example">
+                                    4 Players: Rounds 1-13 (1 to 13 cards each)<br/>
+                                    5 Players: Rounds 1-10 (1 to 10 cards), Rounds 11-13 (10 cards each)<br/>
+                                    6 Players: Rounds 1-8 (1 to 8 cards), Rounds 9-13 (8 cards each)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+            
+            if (gamePhase === 'setup') {
+                return (
+                    <div className="app">
+                        <div className="header">
+                            <h1>🂠 Spades Scorer</h1>
+                            <p>Configure your game and add player/teams!</p>
+                        </div>
+                        
+                        <div className="card">
+                            <h2>Game Configuration</h2>
+                            <div className="config-section">
+                                <div className="config-item">
+                                    <label>Number of Players/Teams:</label>
+                                    <select
+                                        value={numPlayers}
+                                        onChange={(e) => setNumPlayers(parseInt(e.target.value))}
+                                        className="input-field no-margin"
+                                        style={{ width: 'auto' }}
+                                    >
+                                        <option value={3}>3 Player/Teams</option>
+                                        <option value={4}>4 Player/Teams</option>
+                                        <option value={5}>5 Player/Teams</option>
+                                        <option value={6}>6 Player/Teams</option>
+                                    </select>
+                                </div>
+                                <div className="config-item">
+                                    <label>Maximum Rounds:</label>
+                                    <select
+                                        value={maxRounds}
+                                        onChange={(e) => setMaxRounds(parseInt(e.target.value))}
+                                        className="input-field no-margin"
+                                        style={{ width: 'auto' }}
+                                    >
+                                        <option value={10}>10 Rounds</option>
+                                        <option value={11}>11 Rounds</option>
+                                        <option value={12}>12 Rounds</option>
+                                        <option value={13}>13 Rounds</option>
+                                    </select>
+                                </div>
+                                <div className="config-item">
+                                    <label className="custom-checkbox">
+                                        <input
+                                            type="checkbox"
+                                            checked={useNegativeScoring}
+                                            onChange={(e) => setUseNegativeScoring(e.target.checked)}
+                                        />
+                                        <span className="checkmark"></span>
+                                        <span className="checkbox-label">Use Negative Scoring (when failing bids)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="card">
+                            <h2>Player/Team Setup</h2>
+                            <div className="game-setup">
+                                {players.map((player) => (
+                                    <div key={player.id} className="player-setup">
+                                        <h4>Player/Team {player.id + 1}</h4>
+                                        <input
+                                            type="text"
+                                            value={player.name}
+                                            onChange={(e) => updatePlayerName(player.id, e.target.value)}
+                                            className="input-field"
+                                            placeholder={`Player/Team ${player.id + 1}`}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="button-group">
+                                <button className="button" onClick={startGame}>
+                                    Start Game
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <CollapsibleRules />
+                    </div>
+                );
+            }
+            
+            if (gamePhase === 'gameOver') {
+                const winner = getWinner();
+                return (
+                    <div className="app">
+                        <div className="header">
+                            <h1>🂠 Spades Scorer</h1>
+                            <p>Game Complete!</p>
+                        </div>
+                        
+                        <div className="card game-over">
+                            <h2>🎉 Game Over!</h2>
+                            <p>Winner: <strong>{winner.name}</strong></p>
+                            <p>Final Score: {winner.totalScore} points</p>
+                            <button className="button" onClick={resetGame}>
+                                New Game
+                            </button>
+                        </div>
+                        
+                        <div className="card">
+                            <h2>Final Scores</h2>
+                            <div className="current-scores">
+                                {players
+                                    .sort((a, b) => b.totalScore - a.totalScore)
+                                    .map((player, index) => (
+                                    <div key={player.id} className="player-score">
+                                        <div className="player-name">#{index + 1} {player.name || `Player/Team ${player.id + 1}`}</div>
+                                        <div className={`total-score ${player.totalScore < 0 ? 'negative-score' : ''}`}>
+                                            {player.totalScore} points
+                                        </div>
+                                        <div className="bags-count">
+                                            Bags: {player.totalBags}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        {rounds.length > 0 && (
+                            <div className="card">
+                                <h2>Game History</h2>
+                                <table className="score-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Round</th>
+                                            <th>Cards</th>
+                                            {players.map(player => (
+                                                <th key={player.id}>{player.name || `Player/Team ${player.id + 1}`}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {rounds.map((round) => (
+                                            <tr key={round.round}>
+                                                <td><strong>{round.round}</strong></td>
+                                                <td>{round.cardsPerPlayer}</td>
+                                                {players.map(player => {
+                                                    const result = round.results.find(r => r.playerId === player.id);
+                                                    return (
+                                                        <td key={player.id}>
+                                                            <div>Bid: {result.bid} | Tricks: {result.tricks}</div>
+                                                            <div className={result.score < 0 ? 'negative-score' : ''}>
+                                                                Score: {result.score > 0 ? '+' : ''}{result.score}
+                                                            </div>
+                                                            {result.bags > 0 && (
+                                                                <div>Bags: +{result.bags}</div>
+                                                            )}
+                                                            {result.bagPenalty < 0 && (
+                                                                <div className="bags-penalty">
+                                                                    Bag Penalty: {result.bagPenalty}
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        
+                        <CollapsibleRules />
+                    </div>
+                );
+            }
+            
+            const cardsPerPlayer = getCardsPerPlayer(currentRound, numPlayers);
+            
+            return (
+                <div className="app">
+                    <div className="header">
+                        <h1>🂠 Spades Scorer</h1>
+                    </div>
+                    
+                    <div className={`phase-indicator ${gamePhase}`}>
+                        {gamePhase === 'bidding' ? 'Bidding Phase' : 'Playing Phase - Enter Tricks Won'}
+                        <div style={{ fontSize: '14px', marginTop: '4px', opacity: '0.9' }}>
+                            Round {currentRound} of {maxRounds} - {cardsPerPlayer} cards per player
+                        </div>
+                    </div>
+                    
+                    <div className="card">
+                        <h2>Current Scores</h2>
+                        <div className="current-scores">
+                            {players.map((player) => (
+                                <div key={player.id} className="player-score">
+                                    <div className="player-name">{player.name || `Player/Team ${player.id + 1}`}</div>
+                                    <div className={`total-score ${player.totalScore < 0 ? 'negative-score' : ''}`}>
+                                        {player.totalScore} points
+                                    </div>
+                                    <div className="bags-count">
+                                        Bags: {player.totalBags}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    {gamePhase === 'bidding' && (
+                        <div className="card">
+                            <h2>Submit Bids - Round {currentRound}</h2>
+                            <p>Each player/team has {cardsPerPlayer} cards. Enter your bid (number of tricks you expect to win):</p>
+                            <table className="bidding-table">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Bid</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {players.map((player) => (
+                                        <tr key={player.id}>
+                                            <td><strong>{player.name || `Player/Team ${player.id + 1}`}</strong></td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max={cardsPerPlayer}
+                                                    value={currentBids[player.id] || ''}
+                                                    onChange={(e) => updateBid(player.id, e.target.value)}
+                                                    className="bid-input"
+                                                    placeholder="Bid"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            <div className="button-group">
+                                <button 
+                                    className="button" 
+                                    onClick={submitBids}
+                                    disabled={!players.every(player => {
+                                        const bid = currentBids[player.id];
+                                        return bid !== undefined && bid !== '' && !isNaN(bid) && Number(bid) >= 0;
+                                    })}
+                                >
+                                    Submit Bids
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {gamePhase === 'playing' && (
+                        <div className="card">
+                            <h2>Submit Tricks Won - Round {currentRound}</h2>
+                            <p>Enter the number of tricks each player actually won:</p>
+                            <table className="tricks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Bid</th>
+                                        <th>Tricks Won</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {players.map((player) => (
+                                        <tr key={player.id}>
+                                            <td><strong>{player.name || `Player/Team ${player.id + 1}`}</strong></td>
+                                            <td>{currentBids[player.id]}</td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max={cardsPerPlayer}
+                                                    value={currentTricks[player.id] || ''}
+                                                    onChange={(e) => updateTricks(player.id, e.target.value)}
+                                                    className="tricks-input"
+                                                    placeholder="Tricks"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            <div className="button-group">
+                                <button 
+                                    className="button" 
+                                    onClick={submitTricks}
+                                    disabled={!players.every(player => {
+                                        const tricks = currentTricks[player.id];
+                                        return tricks !== undefined && tricks !== '' && !isNaN(tricks) && Number(tricks) >= 0;
+                                    })}
+                                >
+                                    Submit Tricks & Continue
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {rounds.length > 0 && (
+                        <div className="card">
+                            <h2>Round History</h2>
+                            <table className="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Round</th>
+                                        <th>Cards</th>
+                                        {players.map(player => (
+                                            <th key={player.id}>{player.name || `Player/Team ${player.id + 1}`}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {rounds.map((round) => (
+                                        <tr key={round.round}>
+                                            <td><strong>{round.round}</strong></td>
+                                            <td>{round.cardsPerPlayer}</td>
+                                            {players.map(player => {
+                                                const result = round.results.find(r => r.playerId === player.id);
+                                                return (
+                                                    <td key={player.id}>
+                                                        <div>Bid: {result.bid} | Tricks: {result.tricks}</div>
+                                                        <div className={result.score < 0 ? 'negative-score' : ''}>
+                                                            Score: {result.score > 0 ? '+' : ''}{result.score}
+                                                        </div>
+                                                        {result.bags > 0 && (
+                                                            <div>Bags: +{result.bags}</div>
+                                                        )}
+                                                        {result.bagPenalty < 0 && (
+                                                            <div className="bags-penalty">
+                                                                Bag Penalty: {result.bagPenalty}
+                                                            </div>
+                                                        )}
+                                                        <div style={{ fontWeight: 'bold', marginTop: '4px', borderTop: '1px solid #ddd', paddingTop: '4px' }}>
+                                                            Total: {result.totalScore} | Bags: {result.totalBags}
+                                                        </div>
+                                                    </td>
+                                                );
+                                            })}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                    
+                    <div className="button-group">
+                        <button className="button" onClick={resetGame}>
+                            New Game
+                        </button>
+                    </div>
+                    
+                    <CollapsibleRules />
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<SpadesScorer />, document.getElementById('root'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "spades-scorer",
+  "version": "1.0.0",
+  "description": "A standalone React application for scoring Spades card game",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 3000",
+    "serve": "python3 -m http.server 3000"
+  },
+  "keywords": ["spades", "card-game", "scoring", "react"],
+  "author": "",
+  "license": "MIT"
+}
